@@ -44,5 +44,6 @@ const d=await r.json().catch(()=>({}));if(!d.text)throw{code:"empty_completion"}
 const sample=(i,o)=>ask(i,o);
 sample.json=async(i,o)=>{const r=await ask(i,o),m=r.text.match(/\{[\s\S]*\}/);try{return JSON.parse(m?m[0]:r.text)}catch{throw{code:"invalid_json",text:r.text}}};
 sample.limits=async()=>({images:true});
-window.claude={use:async n=>n==="db"?db:n==="user"?user:n==="sample"?sample:null};
+const localOnly=/\.github\.io$/.test(location.hostname);
+window.claude=localOnly?{use:async()=>null}:{use:async n=>n==="db"?db:n==="user"?user:n==="sample"?sample:null};
 })();
