@@ -1,7 +1,7 @@
 // Ботик Домашка: сервер для Cloudflare Pages (файл _worker.js).
 // Потрібно: секрет ANTHROPIC_API_KEY, секрет ADMIN_CODE (код автора для подарунків), прив'язка D1 з іменем DB.
 const json=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"content-type":"application/json","cache-control":"no-store"}});
-const COLL=/^(leaders|players|friends|gifts|party|chats\/[0-9a-f_]{3,200}\/m|data\/users\/[A-Za-z0-9_-]{1,80})$/;
+const COLL=/^(leaders|players|friends|gifts|party|roster|del|admins|chats\/[0-9a-f_]{3,200}\/m|data\/users\/[A-Za-z0-9_-]{1,80})$/;
 const ID=/^[A-Za-z0-9_.-]{1,300}$/;
 const MAX_DOC=6000,MAX_COLL=20000;
 class Err extends Error{constructor(code,status=400){super(code);this.status=status}}
@@ -9,7 +9,7 @@ async function same(a,b){const e=new TextEncoder(),h=async x=>new Uint8Array(awa
 function splitDoc(path){const p=String(path||"").split("/"),id=p.pop(),c=p.join("/");if(!COLL.test(c)||!ID.test(id))throw new Err("bad_path");return[c,id]}
 function checkColl(c){c=String(c||"");if(!COLL.test(c))throw new Err("bad_path");return c}
 function cleanData(d){if(!d||typeof d!=="object"||Array.isArray(d))throw new Err("bad_data");const s=JSON.stringify(d);if(s.length>MAX_DOC)throw new Err("too_big");return JSON.parse(s)}
-function needAdmin(c,admin){if((c==="gifts"||c==="party")&&!admin)throw new Err("admin_only",403)}
+function needAdmin(c,admin){if((c==="gifts"||c==="admins")&&!admin)throw new Err("admin_only",403)}
 async function run(o,env,admin){
 const db=env.DB;if(!db)throw new Err("no_db",500);
 switch(o.op){
